@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: marambnm/gestion-frontend:1.0.0
+          image: marambnm/benmahmoudmaram_4actuariat_gestionprojets-frontend:1.0.0
           ports:
             - containerPort: 80
           readinessProbe:

@@ -24,7 +24,7 @@ spec:
     spec:
       containers:
         - name: backend
-          image: marambnm/gestion-backend:1.0.0
+          image: marambnm/benmahmoudmaram_4actuariat_gestionprojets-backend:1.0.0
           ports:
             - containerPort: 8080
           envFrom:
