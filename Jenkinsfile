@@ -116,13 +116,21 @@ pipeline {
             steps {
                 sh '''
                     kubectl apply -f k8s/mysql.yaml
+                    kubectl rollout status deployment/mysql -n devops --timeout=300s
+
                     sed "s|image: .*|image: ${BACKEND_IMAGE}:${BUILD_NUMBER}|" k8s/backend.yaml | kubectl apply -f -
                     sed "s|image: .*|image: ${FRONTEND_IMAGE}:${BUILD_NUMBER}|" k8s/frontend.yaml | kubectl apply -f -
-                    kubectl apply -f k8s/monitoring.yaml
 
-                    kubectl rollout status deployment/mysql -n devops --timeout=300s
-                    kubectl rollout status deployment/backend -n devops --timeout=600s
-                    kubectl rollout status deployment/frontend -n devops --timeout=300s
+                    if ! kubectl rollout status deployment/backend -n devops --timeout=600s ||
+                       ! kubectl rollout status deployment/frontend -n devops --timeout=300s
+                    then
+                        echo "Echec du deploiement : retour a la version precedente"
+                        kubectl rollout undo deployment/backend -n devops
+                        kubectl rollout undo deployment/frontend -n devops
+                        exit 1
+                    fi
+
+                    kubectl apply -f k8s/monitoring.yaml
                     kubectl rollout status deployment/monitoring -n devops --timeout=600s
                     kubectl get pods,svc -n devops
                 '''
