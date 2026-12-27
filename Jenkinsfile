@@ -18,6 +18,7 @@ pipeline {
     environment {
         BACKEND_IMAGE  = 'marambnm/benmahmoudmaram_4actuariat_gestionprojets-backend'
         FRONTEND_IMAGE = 'marambnm/benmahmoudmaram_4actuariat_gestionprojets-frontend'
+        NOTIFY_EMAIL   = 'maram.benmahmoud@esprit.tn'
     }
 
     stages {
@@ -135,6 +136,19 @@ pipeline {
                     kubectl get pods,svc -n devops
                 '''
             }
+        }
+    }
+
+    post {
+        success {
+            mail to: "${NOTIFY_EMAIL}",
+                 subject: "SUCCES - ${env.JOB_NAME} build ${env.BUILD_NUMBER}",
+                 body: "Le build a reussi et l'application est deployee.\n\nDetails : ${env.BUILD_URL}"
+        }
+        failure {
+            mail to: "${NOTIFY_EMAIL}",
+                 subject: "ECHEC - ${env.JOB_NAME} build ${env.BUILD_NUMBER}",
+                 body: "Le build a echoue. Consultez la console pour trouver l'erreur.\n\nConsole : ${env.BUILD_URL}console"
         }
     }
 }
